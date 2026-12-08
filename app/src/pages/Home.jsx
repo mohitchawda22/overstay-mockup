@@ -5,7 +5,7 @@ import Hero from '../home/Hero';
 import WearScroll from '../home/WearScroll';
 import { ArchReveal, Carousel, Chips, Lines, LoopVideo, ProductCard, EASE } from '../ui';
 import { useStore } from '../store';
-import { PRODUCTS, SCENTS, SCENT_IDS, byId, img, money, clipVideo } from '../data';
+import { BRAND, COLLECTIONS, PRODUCTS, SCENTS, SCENT_IDS, TIMES, byId, cutout, idsIn, img, mood, money, clipVideo } from '../data';
 
 function Ticker() {
   const names = SCENT_IDS.map(id => SCENTS[id].name);
@@ -19,14 +19,13 @@ function Ticker() {
 }
 
 const TABS = {
-  Bestsellers: p => ['last-train', 'second-goodbye', 'milk-borrowed-shirt', 'set-discovery', 'borrowed-shirt', 'candle-last-train', 'solid-last-train', 'lights-out'].includes(p.id),
-  Perfume: p => p.format === 'Eau de parfum',
-  'Body and solid': p => p.format === 'Body milk' || p.format === 'Solid perfume',
-  Candles: p => p.format === 'Candle',
+  'All eight': () => true,
+  'Feel Later': p => p.collection === 'later',
+  Luxury: p => p.collection === 'luxury',
 };
 
 function Shelf() {
-  const [tab, setTab] = useState('Bestsellers');
+  const [tab, setTab] = useState('All eight');
   const list = PRODUCTS.filter(TABS[tab]);
   return (
     <section className="section shelf">
@@ -43,38 +42,28 @@ function Shelf() {
   );
 }
 
-function MilkFeature() {
-  return (
-    <section className="split">
-      <ArchReveal src={img('milk-feature')} alt="Overstay body milk bottle with a solid perfume" />
-      <div className="split-copy">
-        <Lines lines={['Perfume,', 'moisturised in']} />
-        <p>Body milk with the same scent as the bottle. No alcohol, soft on dry skin, and it gives your perfume something to hold on to.</p>
-        <ul className="facts">
-          <li><b>Layer first</b><span>Milk on damp skin, spray on top</span></li>
-          <li><b>Three scents</b><span>Borrowed Shirt, Second Goodbye, Lights Out</span></li>
-        </ul>
-        <Link className="btn" to="/shop?format=Body milk">Shop body milk</Link>
-      </div>
-    </section>
-  );
-}
+// Which mood photo sits behind each scent.
+const PHOTO = { loud: 2, someone: 2, after: 2, remember: 2, 'still-here': 1, 'second-date': 1, 'slow-burn': 3, 'after-midnight': 1 };
 
-const MOODS = [
-  ['Warm', 'm-last-train', 'Amber, leather, vanilla'],
-  ['Fresh', 'm-window-seat', 'Salt, citrus, fig leaf'],
-  ['Floral', 'm-second-goodbye', 'Rose, pepper, peony'],
-];
-function Moods() {
+// Four arches, one per scent: the open one shows the bottle and the line written on it.
+function Fragments() {
   const [on, setOn] = useState(0);
+  const c = COLLECTIONS.later;
   return (
     <section className="section">
-      <div className="head"><Lines lines={['What pulls you in?']} /></div>
+      <div className="head">
+        <div>
+          <Lines lines={['Things you feel later']} />
+          <p>{c.intro}</p>
+        </div>
+        <Link className="btn" to="/shop?collection=later">Shop the four</Link>
+      </div>
       <div className="moods">
-        {MOODS.map(([name, picture, notes], i) => (
-          <Link key={name} to={`/shop?family=${name}`} className={'mood' + (on === i ? ' on' : '')} onMouseEnter={() => setOn(i)} onFocus={() => setOn(i)}>
-            <img src={img(picture)} alt="" loading="lazy" />
-            <div><h3>{name}</h3><p>{notes}</p><span className="btn light small">Explore {name.toLowerCase()}</span></div>
+        {idsIn('later').map((id, i) => (
+          <Link key={id} to={`/product/${id}`} className={'mood' + (on === i ? ' on' : '')} onMouseEnter={() => setOn(i)} onFocus={() => setOn(i)}>
+            <img className="photo" src={mood(id, PHOTO[id])} alt="" loading="lazy" />
+            <img className="bottle" src={cutout(id)} alt="" loading="lazy" />
+            <div><h3>{SCENTS[id].name}</h3><p>{SCENTS[id].line}</p><span className="btn light small">Shop, {money(c.price)}</span></div>
           </Link>
         ))}
       </div>
@@ -82,24 +71,34 @@ function Moods() {
   );
 }
 
-function Gifts() {
-  const sets = ['set-holiday', 'set-layering', 'set-travel', 'set-discovery'].map(byId);
+// The luxury scents are split by time of day, so the whole section turns from day to evening.
+function Luxury() {
+  const { add } = useStore();
+  const [time, setTime] = useState('Day');
   return (
-    <section className="gifts">
+    <section className={'luxe ' + time.toLowerCase()}>
       <div className="head">
         <div>
-          <Lines lines={['The holiday edit']} />
-          <p>Boxed, ribboned and ready to hand over.</p>
+          <Lines lines={['The Luxury Collection']} />
+          <p>{COLLECTIONS.luxury.intro}</p>
         </div>
-        <Link className="btn ghost" to="/shop?format=Gift set">See all gift sets</Link>
+        <Chips tone={time === 'Evening' ? 'on-dark' : ''} label="Time of day" value={time} onChange={setTime} options={TIMES} />
       </div>
-      <div className="gift-grid">
-        {sets.map((p, i) => (
-          <motion.div key={p.id} initial={{ opacity: 0, y: 60 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ delay: i * 0.1, duration: 0.8, ease: EASE }}>
-            <ProductCard product={p} />
-          </motion.div>
-        ))}
-      </div>
+      <AnimatePresence mode="wait">
+        <motion.div key={time} className="luxe-grid" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.4, ease: EASE }}>
+          {idsIn('luxury').filter(id => SCENTS[id].time === time).map(id => (
+            <article key={id}>
+              <Link className="luxe-media" to={`/product/${id}`} aria-label={SCENTS[id].name}>
+                <img className="photo" src={mood(id, PHOTO[id])} alt="" loading="lazy" />
+                <img className="bottle" src={cutout(id)} alt="" loading="lazy" />
+              </Link>
+              <h3>{SCENTS[id].name}</h3>
+              <p>{SCENTS[id].feels}</p>
+              <button className={'btn' + (time === 'Evening' ? ' light' : '')} onClick={e => add(byId(id), { from: e.currentTarget })}>Add to bag<span>{money(COLLECTIONS.luxury.price)}</span></button>
+            </article>
+          ))}
+        </motion.div>
+      </AnimatePresence>
     </section>
   );
 }
@@ -115,7 +114,7 @@ function Finder() {
         <p>Tell us where you wear it and what you reach for. We’ll point you to a bottle.</p>
         <Link className="btn" to="/quiz">Take the scent quiz</Link>
       </div>
-      <motion.img src={img('lineup')} alt="All six Overstay perfumes in a line" style={{ x, scale: 1.14 }} loading="lazy" />
+      <motion.img src={img('lineup')} alt="All eight ANON fragrances in a line" style={{ x, scale: 1.14 }} loading="lazy" />
     </section>
   );
 }
@@ -123,10 +122,10 @@ function Finder() {
 function BundleTeaser() {
   return (
     <section className="split reverse">
-      <ArchReveal src={img('set-travel')} alt="Three travel-size Overstay perfumes with their box" />
+      <ArchReveal src={img('set-travel')} alt="Loud, Second Date and Remember bottles" />
       <div className="split-copy">
         <Lines lines={['Can’t pick one?', 'Take three.']} />
-        <p>Choose any three 15 ml sprays. They come boxed together for {money(2950)} instead of {money(3750)}.</p>
+        <p>Choose any three bottles, from either collection, and add them to your bag in one go.</p>
         <Link className="btn" to="/bundle">Build your set</Link>
       </div>
     </section>
@@ -134,7 +133,7 @@ function BundleTeaser() {
 }
 
 const REELS = [
-  ['last-train', 'Unboxing video'], ['second-goodbye', 'First spray reaction'], ['window-seat', 'Get ready with me'], ['lights-out', 'Layering routine'], ['spare-key', 'Creator review'], ['borrowed-shirt', 'Customer story'],
+  ['loud', 'Unboxing video'], ['second-date', 'First spray reaction'], ['still-here', 'Get ready with me'], ['after-midnight', 'Night-out diary'], ['someone', 'Creator review'], ['slow-burn', 'Customer story'], ['after', 'Wear test'], ['remember', 'Gift reveal'],
 ];
 function Community() {
   return (
@@ -142,13 +141,13 @@ function Community() {
       <div className="head">
         <div>
           <Lines lines={['Worn out in the world']} />
-          <p>Tag @overstay to be featured. These six slots take your creators’ videos.</p>
+          <p>These slots take your creators’ videos. For now they play the moods behind each scent.</p>
         </div>
       </div>
       <Carousel label="Community videos">
         {REELS.map(([id, caption]) => (
           <Link key={id} to={`/product/${id}`} className="reel" draggable={false} style={{ background: SCENTS[id].tone }}>
-            <LoopVideo className="reel-video" src={clipVideo(id)} poster={img('m-' + id)} label={`${SCENTS[id].name} bottle`} />
+            <LoopVideo className="reel-video" src={clipVideo(id)} poster={mood(id)} label={`${SCENTS[id].name} mood`} />
             <div><small>Video slot</small><b>{caption}</b><span>{SCENTS[id].name}</span></div>
           </Link>
         ))}
@@ -164,7 +163,7 @@ function Word({ progress, range, children }) {
 function Manifesto() {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.85', 'end 0.5'] });
-  const words = 'The last train home. A shirt you never gave back. A goodbye that took two tries. We make perfume for the part of the night that follows you.'.split(' ');
+  const words = `Some people enter a room quietly and still become the only thing anyone remembers. ${BRAND.closing}`.split(' ');
   return (
     <section className="manifesto">
       <p ref={ref}>
@@ -176,13 +175,12 @@ function Manifesto() {
 }
 
 function Promises() {
-  const { notify } = useStore();
   return (
     <div className="promises">
-      <div><b>Free shipping</b><span>On orders over ₹1,999</span></div>
-      <div><b>Try before you open</b><span>A sample comes with every bottle</span></div>
-      <div><b>Easy returns</b><span>14 days on sealed bottles</span></div>
-      <div onClick={() => notify('UPI, cards, net banking and cash on delivery are planned.')}><b>Pay your way</b><span>UPI, cards or cash on delivery</span></div>
+      <div><b>Eight fragrances</b><span>In two collections</span></div>
+      <div><b>100 ml bottles</b><span>From {money(COLLECTIONS.later.price)}</span></div>
+      <div><b>Eau de parfum</b><span>The Luxury Collection, {money(COLLECTIONS.luxury.price)}</span></div>
+      <div><b>Not sure yet?</b><span><Link className="inline" to="/quiz">Find yours in four taps</Link></span></div>
     </div>
   );
 }
@@ -193,10 +191,9 @@ export default function Home() {
       <Hero />
       <Ticker />
       <Shelf />
+      <Fragments />
       <WearScroll />
-      <MilkFeature />
-      <Moods />
-      <Gifts />
+      <Luxury />
       <Finder />
       <BundleTeaser />
       <Community />

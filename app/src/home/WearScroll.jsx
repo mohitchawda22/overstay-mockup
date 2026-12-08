@@ -1,63 +1,63 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react';
-import { Chips, Spin } from '../ui';
-import { SCENTS, SCENT_IDS, img } from '../data';
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react';
+import { Chips } from '../ui';
+import { SCENTS, SCENT_IDS, img, mood } from '../data';
 import { scrollToY } from '../App';
-import WearChart, { COLORS, leadLayer } from './WearChart';
+import WearChart, { COLORS, LAYERS, leadLayer } from './WearChart';
 
-// Scrolling through this section moves the clock from 0 to 12 hours and turns the bottle.
+// Only the scents whose notes are in the deck. The numbers pick the photos for the heart and base.
+const PHOTOS = { loud: [1, 2], someone: [2, 1], after: [2, 1], remember: [2, 4] };
+const NOTED = SCENT_IDS.filter(id => PHOTOS[id]);
+const WHEN = ['what you smell first', 'what people connect with you', 'what stays after you leave'];
+
+// Scrolling through this section takes a scent from its opening to its base.
 export default function WearScroll() {
   const ref = useRef(null);
-  const [id, setId] = useState('last-train');
+  const [id, setId] = useState('loud');
   const [t, setT] = useState(0);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   // The spring takes the steps out of wheel scrolling; `day` runs 0 to 1 across the section.
   const eased = useSpring(scrollYProgress, { stiffness: 130, damping: 30, restDelta: 0.0004 });
   const day = useTransform(eased, p => Math.min(1, Math.max(0, p * 1.08 - 0.04)));
+  const scale = useTransform(day, [0, 1], [1, 1.1]);
   useMotionValueEvent(day, 'change', p => setT(Math.round(p * 240) / 20));
 
   const s = SCENTS[id];
-  const lead = leadLayer(t, s.hours);
-  const shownT = Math.round(t * 4) / 4;
-  const whole = Math.floor(shownT), mins = Math.round((shownT - whole) * 60);
-  const pair = notes => `${notes[0]} and ${notes[1].toLowerCase()}`;
-  const moment = t > s.hours
-    ? `Mostly gone from skin. Your collar still remembers the ${s.base[0].toLowerCase()}.`
-    : [
-      `${pair(s.top)}. This is what people notice as you walk in.`,
-      `${pair(s.heart)}. The scent people will connect with you.`,
-      `${pair(s.base)}. Quiet now, close to the skin, still there.`,
-    ][lead];
+  const lead = leadLayer(t);
+  const notes = [s.top, s.heart, s.base];
+  const pictures = [img('p-' + id), ...PHOTOS[id].map(n => mood(id, n))];
 
-  const jump = hours => {
+  const jump = at => {
     const el = ref.current;
     const travel = el.offsetHeight - window.innerHeight;
-    scrollToY(el.getBoundingClientRect().top + window.scrollY + ((hours / 12 + 0.04) / 1.08) * travel);
+    scrollToY(el.getBoundingClientRect().top + window.scrollY + ((at / 12 + 0.04) / 1.08) * travel);
   };
 
   return (
     <section className="wear" id="wear" ref={ref} style={{ '--tone': s.tone, '--accent': s.accent }}>
       <div className="wear-stick">
         <div className="wear-head">
-          <h2>How long it stays</h2>
-          <p>Keep scrolling. Each turn of the bottle is a few hours on your skin.</p>
-          <Chips tone="on-dark scroller" label="Choose a scent" value={id} onChange={setId} options={SCENT_IDS.map(k => [k, SCENTS[k].name])} />
+          <h2>How it unfolds</h2>
+          <p>Keep scrolling to watch a scent open, settle and stay.</p>
+          <Chips tone="on-dark scroller" label="Choose a scent" value={id} onChange={setId} options={NOTED.map(k => [k, SCENTS[k].name])} />
         </div>
         <div className="wear-body">
           <div className="doorway">
-            <Spin scent={id} still={img('p-' + id)} turn={day} alt={`${s.name} bottle`} />
-            <div className="dusk" style={{ opacity: (t / 12) * 0.45 }} />
+            <motion.div className="layers-media" style={{ scale }}>
+              {pictures.map((src, i) => <img key={src} src={src} alt={i ? '' : `${s.name} bottle`} style={{ opacity: i === lead ? 1 : 0 }} />)}
+            </motion.div>
+            <div className="dusk" style={{ opacity: (t / 12) * 0.35 }} />
           </div>
           <div className="wear-info">
-            <div className="clock"><strong>{whole}h{mins ? <small>{mins}</small> : null}</strong><span>{t === 0 ? 'just sprayed' : 'after spraying'}</span></div>
-            <p className="moment">{moment}</p>
-            <WearChart t={t} hours={s.hours} />
-            <div className="axis">{[0, 3, 6, 9, 12].map(h => <button key={h} onClick={() => jump(h)}>{h === 0 ? 'Spray' : h + 'h'}</button>)}</div>
+            <div className="clock"><strong>{LAYERS[lead]}</strong><span>{WHEN[lead]}</span></div>
+            <p className="moment">{notes[lead].slice(0, 3).join(', ')}.</p>
+            <WearChart t={t} />
+            <div className="axis">{[[0, 'Just sprayed'], [12, 'Hours later']].map(([at, text]) => <button key={at} onClick={() => jump(at)}>{text}</button>)}</div>
             <div className="layers">
-              {[['Opening', 'First hour', s.top], ['Heart', 'Hours 1 to 3', s.heart], ['Base', `Up to ${s.hours} hours`, s.base]].map(([name, when, notes], i) => (
-                <div key={name} className={'layer' + (t <= s.hours && lead === i ? ' on' : '')} style={{ '--c': COLORS[i] }}>
-                  <b>{name}</b><small>{when}</small>{notes.join(', ')}
+              {LAYERS.map((name, i) => (
+                <div key={name} className={'layer' + (lead === i ? ' on' : '')} style={{ '--c': COLORS[i] }}>
+                  <b>{name}</b>{notes[i].join(', ')}
                 </div>
               ))}
             </div>

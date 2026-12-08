@@ -4,9 +4,12 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useStore } from '../store';
 import { Icon, EASE } from '../ui';
 import { Drawer } from './CartDrawer';
-import { PRODUCTS, SCENTS, money } from '../data';
+import { COLLECTIONS, PRODUCTS, SCENTS, money } from '../data';
 
-const haystack = p => [p.name, p.format, p.family, p.line, ...(p.scent ? [...SCENTS[p.scent].top, ...SCENTS[p.scent].heart, ...SCENTS[p.scent].base] : [])].join(' ').toLowerCase();
+const haystack = p => {
+  const s = SCENTS[p.scent];
+  return [p.name, p.format, COLLECTIONS[p.collection].name, p.time, s.line, s.mood, s.feels, ...(s.top ? [...s.top, ...s.heart, ...s.base] : [])].join(' ').toLowerCase();
+};
 
 export function SearchPanel() {
   const { panel, setPanel } = useStore();
@@ -16,7 +19,7 @@ export function SearchPanel() {
   useEffect(() => { if (open) { setQ(''); setTimeout(() => input.current?.focus(), 50); } }, [open]);
 
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  const results = words.length ? PRODUCTS.filter(p => words.every(w => haystack(p).includes(w))) : PRODUCTS.filter(p => p.tag).slice(0, 5);
+  const results = words.length ? PRODUCTS.filter(p => words.every(w => haystack(p).includes(w))) : PRODUCTS;
 
   return (
     <AnimatePresence>
@@ -26,10 +29,10 @@ export function SearchPanel() {
           <motion.div className="search" role="dialog" aria-modal="true" aria-label="Search" initial={{ y: '-100%' }} animate={{ y: 0 }} exit={{ y: '-100%' }} transition={{ duration: 0.45, ease: EASE }}>
             <div className="search-field">
               <Icon name="search" size={28} />
-              <input ref={input} value={q} onChange={e => setQ(e.target.value)} placeholder="Try “rose”, “vanilla” or “candle”" aria-label="Search products" />
+              <input ref={input} value={q} onChange={e => setQ(e.target.value)} placeholder="Try “rose”, “vanilla” or “night”" aria-label="Search products" />
               <button onClick={() => setPanel(null)} aria-label="Close search"><Icon name="close" /></button>
             </div>
-            <p className="search-note">{words.length ? `${results.length} found` : 'Popular right now'}</p>
+            <p className="search-note">{words.length ? `${results.length} found` : 'All fragrances'}</p>
             <div className="search-results" data-scroll>
               {results.map((p, i) => (
                 <motion.div key={p.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 8) * 0.04 }}>
@@ -41,7 +44,7 @@ export function SearchPanel() {
                   </Link>
                 </motion.div>
               ))}
-              {!results.length && <p>No match for “{q}”. Try a note like amber, fig or musk.</p>}
+              {!results.length && <p>No match for “{q}”. Try a note like amber, rose or musk.</p>}
             </div>
           </motion.div>
         </>

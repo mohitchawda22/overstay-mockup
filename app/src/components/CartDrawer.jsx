@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../store';
 import { Icon, EASE } from '../ui';
-import { GIFT_AT, SHIPPING_AT, byId, money } from '../data';
+import { PAIRS, SHIPPING_AT, byId, money } from '../data';
 
 export function Drawer({ open, onClose, title, children, className = '' }) {
   return (
@@ -29,26 +29,22 @@ export function Drawer({ open, onClose, title, children, className = '' }) {
 export default function CartDrawer() {
   const { panel, setPanel, lines, count, subtotal, setQty, add, notify } = useStore();
   const close = () => setPanel(null);
-  const next = subtotal < SHIPPING_AT ? SHIPPING_AT : GIFT_AT;
-  const upsell = byId(lines.some(l => l.productId === 'set-discovery') ? 'solid-last-train' : 'set-discovery');
-  const showUpsell = lines.length > 0 && !lines.some(l => l.productId === upsell.id);
+  const last = [...lines].reverse().find(l => l.productId);
+  const upsell = last && byId(PAIRS[last.productId]);
+  const showUpsell = upsell && !lines.some(l => l.productId === upsell.id);
 
   return (
     <Drawer open={panel === 'bag'} onClose={close} title={`Your bag (${count})`}>
       <div className="meter">
-        <p>
-          {subtotal >= GIFT_AT ? 'Free shipping and a free tote are yours.'
-            : subtotal >= SHIPPING_AT ? <>Shipping is free. Add <b>{money(GIFT_AT - subtotal)}</b> for a free tote.</>
-            : <>Add <b>{money(next - subtotal)}</b> for free shipping.</>}
-        </p>
-        <div><motion.span animate={{ width: `${Math.min(100, (subtotal / GIFT_AT) * 100)}%` }} transition={{ duration: 0.6, ease: EASE }} /><i style={{ left: `${(SHIPPING_AT / GIFT_AT) * 100}%` }} /></div>
+        <p>{subtotal >= SHIPPING_AT ? 'Shipping is free.' : <>Add <b>{money(SHIPPING_AT - subtotal)}</b> for free shipping.</>}</p>
+        <div><motion.span animate={{ width: `${Math.min(100, (subtotal / SHIPPING_AT) * 100)}%` }} transition={{ duration: 0.6, ease: EASE }} /></div>
       </div>
 
       <div className="drawer-body" data-scroll>
         {lines.length === 0 && (
           <div className="empty">
-            <p>Nothing here yet. If you can’t pick a scent, start with all six.</p>
-            <Link className="btn" to="/product/set-discovery" onClick={close}>See the discovery set</Link>
+            <p>Nothing here yet. If you can’t pick a scent, let four questions do it.</p>
+            <Link className="btn" to="/quiz" onClick={close}>Take the scent quiz</Link>
           </div>
         )}
         <AnimatePresence initial={false}>
@@ -74,7 +70,7 @@ export default function CartDrawer() {
         {showUpsell && (
           <div className="upsell">
             <img src={upsell.image} alt="" />
-            <div><small>Goes well with this</small><b>{upsell.name}</b><span>{money(upsell.sizes[0].price)}</span></div>
+            <div><small>Try next</small><b>{upsell.name}</b><span>{money(upsell.sizes[0].price)}</span></div>
             <button className="btn small" onClick={() => add(upsell)}>Add</button>
           </div>
         )}
@@ -83,7 +79,7 @@ export default function CartDrawer() {
       <div className="drawer-foot">
         <div className="total"><span>Subtotal</span><b>{money(subtotal)}</b></div>
         <button className="btn wide center" disabled={!lines.length} onClick={() => notify('Checkout connects to the payment gateway in development.')}>Check out</button>
-        <small>A free sample comes with every order. Taxes included.</small>
+        <small>Design preview: nothing is charged.</small>
       </div>
     </Drawer>
   );

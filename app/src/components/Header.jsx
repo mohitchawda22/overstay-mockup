@@ -3,12 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { useStore } from '../store';
 import { Icon, EASE } from '../ui';
-import { FAMILIES, FORMATS, SCENTS, SCENT_IDS, img } from '../data';
+import { SCENTS, idsIn, img, mood } from '../data';
+import Logo from '../Logo';
 
 const NOTICES = [
-  ['Holiday gift sets are here', '/shop?format=Gift set'],
-  ['Free shipping on orders over ₹1,999', '/shop'],
-  ['Pick any three 15 ml sprays and save', '/bundle'],
+  ['Wear nothing. Say everything.', '/shop'],
+  ['The Luxury Collection: eau de parfum, ₹2,499', '/shop?collection=luxury'],
+  ['Pick any three bottles as one set', '/bundle'],
 ];
 
 function Notice() {
@@ -36,19 +37,20 @@ function Notice() {
   );
 }
 
+const scentLinks = c => idsIn(c).map(id => [SCENTS[id].name, `/product/${id}`, img('m-' + id)]);
 const MENUS = {
   Shop: {
     columns: [
-      ['By scent', SCENT_IDS.map(id => [SCENTS[id].name, `/product/${id}`, img('m-' + id)])],
-      ['By format', FORMATS.map(f => [f, `/shop?format=${f}`, img({ 'Eau de parfum': 'p-last-train', 'Body milk': 'milk-borrowed-shirt', 'Solid perfume': 'solid-last-train', Candle: 'candle-last-train', 'Gift set': 'set-holiday' }[f])])],
-      ['By notes', FAMILIES.map(f => [f, `/shop?family=${f}`, img({ Warm: 'm-last-train', Fresh: 'm-window-seat', Floral: 'm-second-goodbye' }[f])])],
+      ['Things You Feel Later', scentLinks('later')],
+      ['The Luxury Collection', scentLinks('luxury')],
+      ['Browse', [['All eight', '/shop', img('p-loud')], ['Day', '/shop?time=Day', mood('still-here', 1)], ['Evening', '/shop?time=Evening', mood('after-midnight', 1)]]],
     ],
-    feature: img('p-last-train'),
+    feature: img('m-loud'),
   },
   Gifts: {
     columns: [
-      ['Holiday', [['All gift sets', '/shop?format=Gift set', img('set-holiday')], ['The gift edit', '/product/set-holiday', img('set-holiday')], ['Layering pair', '/product/set-layering', img('set-layering')], ['Travel three', '/product/set-travel', img('set-travel')]]],
-      ['Make your own', [['Build a set of three', '/bundle', img('set-travel')], ['Discovery set', '/product/set-discovery', img('set-discovery')]]],
+      ['To give', [['The Luxury Collection', '/shop?collection=luxury', img('set-holiday')], ['Second Date', '/product/second-date', img('m-second-date')], ['Still Here', '/product/still-here', img('m-still-here')]]],
+      ['Make your own', [['Build a set of three', '/bundle', img('set-travel')]]],
     ],
     feature: img('set-holiday'),
   },
@@ -92,7 +94,7 @@ export default function Header({ pathname }) {
             <Link to="/quiz" onMouseEnter={() => setMenu(null)}>Scent quiz</Link>
             <Link to="/story" onMouseEnter={() => setMenu(null)}>Our story</Link>
           </nav>
-          <Link className="wordmark" to="/" aria-label="Overstay home">OVERSTAY</Link>
+          <Link className="wordmark" to="/" aria-label="ANON home"><Logo /></Link>
           <div className="tools">
             <button onClick={() => setPanel('search')} aria-label="Search"><Icon name="search" /></button>
             <button className="desk" onClick={() => setPanel('account')} aria-label="Account"><Icon name="user" /></button>
@@ -134,7 +136,7 @@ export default function Header({ pathname }) {
         {panel === 'menu' && (
           <motion.nav className="mobile-menu" data-scroll aria-label="Mobile" initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }} transition={{ duration: 0.45, ease: EASE }}>
             <button onClick={() => setPanel(null)} aria-label="Close menu"><Icon name="close" /></button>
-            {[['Shop all', '/shop'], ['Gift sets', '/shop?format=Gift set'], ['Build your own set', '/bundle'], ['Scent quiz', '/quiz'], ['Our story', '/story'], ['Wishlist', '/wishlist'], ['Help', '/help']].map(([text, to], i) => (
+            {[['Shop all', '/shop'], ['Feel Later', '/shop?collection=later'], ['Luxury', '/shop?collection=luxury'], ['Build your own set', '/bundle'], ['Scent quiz', '/quiz'], ['Our story', '/story'], ['Wishlist', '/wishlist'], ['Help', '/help']].map(([text, to], i) => (
               <motion.div key={to} initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.05 }}>
                 <Link to={to} onClick={() => setPanel(null)}>{text}</Link>
               </motion.div>

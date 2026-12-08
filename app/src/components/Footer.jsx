@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
+import Logo from '../Logo';
 
 const COLUMNS = [
-  ['Shop', [['All products', '/shop'], ['Discovery set', '/product/set-discovery'], ['Gift sets', '/shop?format=Gift set'], ['Build your own', '/bundle']]],
+  ['Shop', [['All fragrances', '/shop'], ['Things You Feel Later', '/shop?collection=later'], ['The Luxury Collection', '/shop?collection=luxury'], ['Build your own', '/bundle']]],
   ['About', [['Our story', '/story'], ['Scent quiz', '/quiz'], ['Wishlist', '/wishlist']]],
   ['Help', [['Shipping', '/help'], ['Returns', '/help'], ['Contact us', '/help']]],
 ];
@@ -18,7 +19,7 @@ export default function Footer() {
     <footer ref={ref}>
       <div className="foot-top">
         <div>
-          <h3>Stay a little longer</h3>
+          <h3>Wear nothing. Say everything.</h3>
           <p>New scents and restocks by email. Nothing daily.</p>
           <AnimatePresence mode="wait">
             {done ? (
@@ -39,11 +40,9 @@ export default function Footer() {
         ))}
       </div>
       <div className="giant" aria-hidden="true">
-        <motion.svg viewBox="0 0 1000 150" style={{ y }}>
-          <text x="0" y="134" textLength="1000" lengthAdjust="spacingAndGlyphs">OVERSTAY</text>
-        </motion.svg>
+        <motion.div style={{ y }}><Logo /></motion.div>
       </div>
-      <p className="legal">Design concept for review. Brand name, products, prices and offers are placeholders.</p>
+      <p className="legal">Design preview. Names, notes, stories and prices come from the ANON brand deck. Bottle imagery is composed from the deck. The free-shipping threshold, help text, reviews and video slots are placeholders.</p>
     </footer>
   );
 }

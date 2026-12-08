@@ -1,84 +1,111 @@
-// Placeholder catalogue. Replace with the client's products (or a Shopify / CMS feed).
+// ANON catalogue. Names, lines, stories, notes and prices come from the brand deck.
 const BASE = import.meta.env.BASE_URL;
 export const img = name => `${BASE}img/${name}.webp`;
-export const spinFrames = id => Array.from({ length: 36 }, (_, i) => `${BASE}img/spin/${id}-${i}.webp`);
-export const clipVideo = id => `${BASE}video/clip-${id}.mp4`;
-export const heroVideo = `${BASE}video/hero.mp4`;
+export const mood = (id, n = 1) => img(`mood/${id}-${n}`);
+export const clipVideo = id => `${BASE}video/${id}.mp4`;
+export const cutout = id => img('cut/' + id); // bottle on a transparent background
 
 export const money = n => '₹' + n.toLocaleString('en-IN');
 
+export const BRAND = {
+  tagline: 'Wear nothing. Say everything.',
+  closing: 'You don’t need a personality, your scent is your personality.',
+};
+
+export const COLLECTIONS = {
+  later: {
+    name: 'Things You Feel Later', short: 'Feel Later', format: 'Fragrance', price: 1199,
+    intro: 'Four scents that feel like fragments: memories, late-night thoughts, things someone felt but never said.',
+  },
+  luxury: {
+    name: 'The Luxury Collection', short: 'Luxury', format: 'Eau de parfum', price: 2499,
+    intro: 'Built around moments that stay with you longer than they should. Not loud memories. The quiet ones.',
+  },
+};
+export const TIMES = ['Day', 'Evening'];
+
 export const SCENTS = {
-  'last-train': {
-    name: 'Last Train', family: 'Warm', tone: '#3a0c18', accent: '#e08a3c', hours: 11,
-    line: 'Smoke, leather and amber for the ride home.',
-    story: 'The platform at 11:52. Cold air, someone’s leather jacket, tea gone smoky in a paper cup. It smells like deciding to stay out.',
-    top: ['Cardamom', 'Black pepper'], heart: ['Leather', 'Smoked tea'], base: ['Amber', 'Labdanum'],
+  loud: {
+    name: 'Loud', collection: 'later', tone: '#3a0c18', accent: '#ff8f8f',
+    line: 'Loud without saying a word.',
+    mood: 'Bold. Addictive. Night-out energy.',
+    story: ['Some people enter a room quietly and still become the only thing anyone remembers.', 'LOUD isn’t attention-seeking. It’s magnetic. Warm skin. Dark eyes. One more drink. The kind of presence that lingers long after the music stops.'],
+    top: ['Litchi', 'Rhubarb', 'Bergamot'], heart: ['Turkish rose', 'Musk', 'Vanilla'], base: ['Cashmere', 'Incense', 'Cedar', 'Vetiver'],
   },
-  'borrowed-shirt': {
-    name: 'Borrowed Shirt', family: 'Warm', tone: '#4a3a29', accent: '#e7cf9c', hours: 8,
-    line: 'Clean cotton and warm skin. Quiet on purpose.',
-    story: 'A white shirt you meant to return. Washed, slept in, and still carrying somebody else’s morning.',
-    top: ['Pear skin', 'Aldehydes'], heart: ['Iris', 'Cotton accord'], base: ['Skin musk', 'Cashmere wood'],
+  someone: {
+    name: 'Someone', collection: 'later', tone: '#4a3a29', accent: '#e7cf9c',
+    line: 'Feels familiar. Every time.',
+    mood: 'Intimate. Nostalgic. Skin-close.',
+    story: ['Smells like someone you used to know. Or maybe someone you never fully forgot.', 'Familiar in the strangest way. Soft skin, white fabric, late replies, almost-love. The kind of scent that stays in your head longer than it should.'],
+    top: ['Plum', 'Apple', 'Liquorice', 'Cumin', 'Pink pepper', 'Sweet fruits'], heart: ['Labdanum', 'Amber', 'Patchouli', 'Ylang ylang'], base: ['Tobacco', 'Honey', 'Vanilla', 'Sandalwood', 'Musk', 'Cashmere wood'],
   },
-  'spare-key': {
-    name: 'Spare Key', family: 'Fresh', tone: '#1f2f1c', accent: '#b9cc66', hours: 7,
-    line: 'Fig leaf and vetiver, like a window left open.',
-    story: 'Letting yourself in before anyone is home. Green stems in a glass, the balcony door open, cedar drawers.',
-    top: ['Bergamot', 'Crushed leaf'], heart: ['Fig', 'Violet leaf'], base: ['Vetiver', 'Cedar'],
+  after: {
+    name: 'After', collection: 'later', tone: '#3b2316', accent: '#e8a86b',
+    line: 'Stays after you leave.',
+    mood: 'Sensual. Lingering. Emotional.',
+    story: ['Not every moment leaves a mark. This one does.', 'AFTER is about what stays on skin, in rooms, in memory. The feeling after midnight. After the last text. After they leave.'],
+    top: ['Cinnamon', 'Nutmeg', 'Bergamot'], heart: ['Dates', 'Praline', 'Tuberose', 'Florals'], base: ['Vanilla', 'Tonka bean', 'Amberwood', 'Myrrh', 'Benzoin', 'Agarwood'],
   },
-  'second-goodbye': {
-    name: 'Second Goodbye', family: 'Floral', tone: '#511a33', accent: '#f09aa6', hours: 9,
-    line: 'A rose with pepper in it. Romantic, not sweet.',
-    story: 'You already said bye at the door. Then you said it again at the gate. This is the walk back between the two.',
-    top: ['Pink pepper', 'Lychee'], heart: ['Damask rose', 'Peony'], base: ['Patchouli', 'Musk'],
+  remember: {
+    name: 'Remember', collection: 'later', tone: '#511a33', accent: '#f09aa6',
+    line: 'You won’t remember the name. You’ll remember the room.',
+    mood: 'Warm. Cinematic. Romantic.',
+    story: ['You won’t remember the playlist. Or what time you got home. But you’ll remember the feeling.', 'The lighting. The tension. The way they looked at you. And somehow, this scent. REMEMBER feels like a memory already happening.'],
+    top: ['Calabrian bergamot', 'Pepper'], heart: ['Sichuan pepper', 'Lavender', 'Pink pepper', 'Vetiver', 'Patchouli', 'Geranium', 'Elemi'], base: ['Amber', 'Cedar', 'Labdanum'],
   },
-  'window-seat': {
-    name: 'Window Seat', family: 'Fresh', tone: '#17313f', accent: '#a9d3e0', hours: 6,
-    line: 'Sea salt and citrus for hot afternoons.',
-    story: 'The long way down the coast with the glass down. Salt on your lips, a lemon soda going warm.',
-    top: ['Sea salt', 'Lemon'], heart: ['Neroli', 'Sage'], base: ['Driftwood', 'White musk'],
+  'still-here': {
+    name: 'Still Here', collection: 'luxury', time: 'Day', tone: '#453d2c', accent: '#efe3bd',
+    line: 'Lingering and comforting long after you leave.',
+    mood: 'Comforting. Intimate. Unforgettable in silence.',
+    feels: 'Morning light. Fresh sheets. Someone staying longer than planned.',
+    story: ['Some people disappear from a room and somehow still remain in it.', 'STILL HERE is the feeling of warmth left behind: a white shirt on a chair, sunlight on skin, the trace of someone on your sleeve hours later. It doesn’t ask for attention. It never needs to.', 'Minimal. Quiet. Expensive in the way confidence is.'],
   },
-  'lights-out': {
-    name: 'Lights Out', family: 'Warm', tone: '#2b1238', accent: '#c987b4', hours: 12,
-    line: 'Plum, cacao and vanilla. The longest stayer.',
-    story: 'The last lamp goes off and nobody leaves. Plum on the table, cacao, sheets that keep it until morning.',
-    top: ['Dark plum', 'Rum'], heart: ['Jasmine', 'Cacao'], base: ['Tonka', 'Vanilla'],
+  'second-date': {
+    name: 'Second Date', collection: 'luxury', time: 'Day', tone: '#541f2b', accent: '#f4b6a8',
+    line: 'You already know the feeling.',
+    mood: 'Flirtation. Chemistry. Modern intimacy.',
+    feels: 'Late coffee. Longer conversations. Texting before you get home.',
+    story: ['The second date is never really about getting to know someone. It’s about wanting to know more.', 'SECOND DATE captures the tension between familiarity and curiosity: lingering eye contact, nervous confidence, conversations that move too easily.', 'Easy to wear. Hard to forget.'],
+  },
+  'slow-burn': {
+    name: 'Slow Burn', collection: 'luxury', time: 'Evening', tone: '#4a1d0c', accent: '#e08a3c',
+    line: 'Takes its time.',
+    mood: 'Addictive. Magnetic. Controlled intensity.',
+    feels: 'Dim lighting. Slow music. Staying longer than intended.',
+    story: ['Not everything intense happens instantly.', 'SLOW BURN unfolds like tension across a table. Rich amber, smoked vanilla and dark woods evolve gradually on skin, becoming deeper and warmer with every hour.', 'This isn’t the fragrance that enters first. It’s the one remembered last.'],
+  },
+  'after-midnight': {
+    name: 'After Midnight', collection: 'luxury', time: 'Evening', tone: '#17233f', accent: '#a9bde8',
+    line: 'Some nights stay.',
+    mood: 'Mystery. Desire. After-hours energy.',
+    feels: 'City lights on wet roads. The last song. A memory you replay alone.',
+    story: ['There’s a version of every city that only exists after midnight.', 'AFTER MIDNIGHT is built around that feeling: dark streets glowing under neon, leather jackets carrying traces of perfume and smoke, conversations blurred by music and time.', 'Some nights disappear by morning. Some don’t.'],
   },
 };
 export const SCENT_IDS = Object.keys(SCENTS);
+export const idsIn = collection => SCENT_IDS.filter(id => SCENTS[id].collection === collection);
 
-export const FORMATS = ['Eau de parfum', 'Body milk', 'Solid perfume', 'Candle', 'Gift set'];
-export const FAMILIES = ['Warm', 'Fresh', 'Floral'];
-
-const of = (scent, extra) => ({ scent, family: SCENTS[scent].family, name: SCENTS[scent].name, ...extra });
-
-const perfumes = SCENT_IDS.map(id => of(id, {
-  id, format: 'Eau de parfum', image: img('p-' + id), hover: img('m-' + id),
-  sizes: [{ label: '50 ml', price: 2950 }, { label: '15 ml', price: 1250 }],
-  tag: { 'last-train': 'Bestseller', 'second-goodbye': 'Bestseller', 'lights-out': 'New' }[id],
-}));
-const milks = ['borrowed-shirt', 'second-goodbye', 'lights-out'].map(s => of(s, {
-  id: 'milk-' + s, format: 'Body milk', image: img('milk-' + s), hover: img('m-' + s),
-  sizes: [{ label: '150 ml', price: 1650 }], tag: s === 'borrowed-shirt' ? 'New' : undefined,
-}));
-const solids = ['borrowed-shirt', 'last-train', 'spare-key'].map(s => of(s, {
-  id: 'solid-' + s, format: 'Solid perfume', image: img('solid-' + s), hover: img('d-' + s),
-  sizes: [{ label: '8 g', price: 950 }], soldOut: s === 'spare-key',
-}));
-const candles = ['last-train', 'window-seat', 'spare-key'].map(s => of(s, {
-  id: 'candle-' + s, format: 'Candle', image: img('candle-' + s), hover: img('m-' + s),
-  sizes: [{ label: '200 g', price: 1850 }],
-}));
-const sets = [
-  { id: 'set-discovery', name: 'Discovery set', line: 'All six scents as 7.5 ml minis.', image: img('set-discovery'), sizes: [{ label: '6 × 7.5 ml', price: 1100 }], tag: 'Start here' },
-  { id: 'set-holiday', name: 'The gift edit', line: 'A 50 ml Last Train, boxed with a ribbon and a surprise mini.', image: img('set-holiday'), sizes: [{ label: 'Gift box', price: 3200, was: 3900 }], tag: 'Holiday' },
-  { id: 'set-layering', name: 'Layering pair', line: 'Second Goodbye perfume with its body milk.', image: img('set-layering'), sizes: [{ label: '50 ml + 150 ml', price: 3900, was: 4600 }], tag: 'Save 15%' },
-  { id: 'set-travel', name: 'Travel three', line: 'Three 15 ml sprays for your bag.', image: img('set-travel'), sizes: [{ label: '3 × 15 ml', price: 2950, was: 3750 }], tag: 'Save 21%' },
-].map(s => ({ format: 'Gift set', hover: img('gift-banner'), ...s }));
-
-export const PRODUCTS = [...perfumes, ...milks, ...solids, ...candles, ...sets];
+export const PRODUCTS = SCENT_IDS.map(id => {
+  const s = SCENTS[id], c = COLLECTIONS[s.collection];
+  return {
+    id, scent: id, name: s.name, collection: s.collection, time: s.time,
+    format: c.format, image: img('p-' + id), hover: img('m-' + id), tag: s.time,
+    sizes: [{ label: '100 ml', price: c.price }],
+  };
+});
 export const byId = id => PRODUCTS.find(p => p.id === id);
-export const notesOf = p => p.scent ? [SCENTS[p.scent].top[0], SCENTS[p.scent].heart[0], SCENTS[p.scent].base[0]].join(', ') : p.line;
+// The deck lists notes for the first collection only, so the others show their line.
+export const notesOf = p => {
+  const s = SCENTS[p.scent];
+  return s.top ? [s.top[0], s.heart[0], s.base[0]].join(', ') : s.line;
+};
 
-export const SHIPPING_AT = 1999;
-export const GIFT_AT = 4999;
+// One scent from the other collection to try next.
+export const PAIRS = {
+  loud: 'after-midnight', 'after-midnight': 'loud',
+  someone: 'still-here', 'still-here': 'someone',
+  after: 'slow-burn', 'slow-burn': 'after',
+  remember: 'second-date', 'second-date': 'remember',
+};
+
+export const SHIPPING_AT = 1999; // placeholder: the deck has no shipping policy

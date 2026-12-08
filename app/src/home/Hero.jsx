@@ -1,62 +1,61 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { Icon, Lines, EASE } from '../ui';
-import { heroVideo, img } from '../data';
+import { SCENTS, cutout, idsIn } from '../data';
 
+// One slide per collection: the headline on top, its four bottles standing underneath.
 const SLIDES = [
   {
-    key: 'stay', title: ['You left.', 'It stayed.'],
-    text: 'Eau de parfum made to outlast the goodbye. Six scents, each named for a moment you didn’t want to end.',
-    actions: [['Shop the six', '/shop?format=Eau de parfum'], ['Find your scent', '/quiz']],
-    image: 'hero-poster', mobile: 'hero-mobile', video: true, color: '#3a0c18',
+    key: 'later', title: ['Wear nothing.', 'Say everything.'],
+    text: 'Eight fragrances for the things you feel later. Each one named for a moment that stayed.',
+    actions: [['Shop all eight', '/shop'], ['Find your scent', '/quiz']],
+    color: '#3a0c18',
   },
   {
-    key: 'gift', title: ['Give the part', 'that lingers.'],
-    text: 'Holiday gift sets, boxed and ribboned. Save up to 21% on perfume, body milk and travel sprays.',
-    actions: [['Shop gift sets', '/shop?format=Gift set'], ['Build your own', '/bundle']],
-    image: 'gift-banner', mobile: 'set-holiday', color: '#4a1220',
+    key: 'luxury', title: ['Some nights', 'stay.'],
+    text: 'The Luxury Collection. Four eau de parfum for the quiet moments, two for day and two for evening.',
+    actions: [['Shop Luxury', '/shop?collection=luxury'], ['Build your own set', '/bundle']],
+    color: '#17233f',
   },
 ];
 const SECONDS = 9;
 
 export default function Hero() {
   const ref = useRef(null);
-  const video = useRef(null);
   const reduced = useReducedMotion();
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(!reduced);
-  const [wide] = useState(() => matchMedia('(min-width: 761px)').matches); // phones get the still, not the video
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], ['0%', '22%']);
+  const y = useTransform(scrollYProgress, [0, 1], ['0%', '16%']);
   const fade = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
   const slide = SLIDES[i];
 
-  useEffect(() => {
-    const v = video.current;
-    if (!v) return;
-    playing ? v.play().catch(() => {}) : v.pause();
-  }, [playing, i]);
-
   return (
-    <section className="hero" ref={ref} style={{ background: slide.color }} aria-roledescription="carousel">
-      <motion.div className="hero-media" style={reduced ? undefined : { y }}>
-        <AnimatePresence initial={false}>
-          <motion.div key={slide.key} className="hero-slide" initial={{ opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.2, ease: EASE }}>
-            <img className="wide-only" src={img(slide.image)} alt="" />
-            <img className="narrow-only" src={img(slide.mobile)} alt="" />
-            {slide.video && wide && <video className="wide-only" ref={video} src={heroVideo} muted loop playsInline autoPlay={!reduced} preload="auto" />}
+    <section className={'hero' + (playing ? '' : ' still')} ref={ref} style={{ background: slide.color }} aria-roledescription="carousel">
+      <AnimatePresence mode="wait">
+        <motion.div key={slide.key} className="hero-stage" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
+          <motion.div className="hero-copy" style={{ opacity: fade }}>
+            <Lines as="h1" lines={slide.title} eager delay={0.3} />
+            <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.8 }}>{slide.text}</motion.p>
           </motion.div>
-        </AnimatePresence>
-      </motion.div>
 
-      <motion.div className="hero-copy" style={{ opacity: fade }} key={slide.key}>
-        <Lines as="h1" lines={slide.title} eager delay={0.5} />
-        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 0.8 }}>{slide.text}</motion.p>
-        <motion.div className="actions" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.95, duration: 0.8 }}>
-          {slide.actions.map(([text, to], n) => <Link key={text} className={'btn ' + (n ? 'ghost' : 'light')} to={to}>{text}</Link>)}
+          <motion.ul className={'hero-bottles ' + slide.key} style={reduced ? undefined : { y }}>
+            {idsIn(slide.key).map((id, n) => (
+              <motion.li key={id} initial={{ opacity: 0, y: 90 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 + n * 0.12, duration: 1, ease: EASE }}>
+                <Link to={`/product/${id}`}>
+                  <img src={cutout(id)} alt="" />
+                  <span>{SCENTS[id].name}</span>
+                </Link>
+              </motion.li>
+            ))}
+          </motion.ul>
+
+          <motion.div className="actions" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 0.8 }}>
+            {slide.actions.map(([text, to], n) => <Link key={text} className={'btn ' + (n ? 'ghost' : 'light')} to={to}>{text}</Link>)}
+          </motion.div>
         </motion.div>
-      </motion.div>
+      </AnimatePresence>
 
       <div className="hero-controls">
         {SLIDES.map((s, n) => (

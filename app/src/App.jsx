@@ -7,6 +7,7 @@ import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
 import { SearchPanel, AccountPanel } from './components/Panels';
 import Chat from './components/Chat';
+import Logo from './Logo';
 import Home from './pages/Home';
 import Shop from './pages/Shop';
 import Product from './pages/Product';
@@ -86,7 +87,7 @@ export default function App() {
           transition={covering ? { duration: 0.45, ease: [0.65, 0, 0.35, 1] } : { duration: 0.75, delay: 0.1, ease: [0.76, 0, 0.24, 1] }}
           onAnimationComplete={() => { if (covering) setShown(location); }}
         >
-          <span>OVERSTAY</span>
+          <Logo />
         </motion.div>
       )}
     </>

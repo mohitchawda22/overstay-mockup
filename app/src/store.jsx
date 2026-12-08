@@ -13,16 +13,16 @@ const save = (key, value) => {
 };
 
 export function StoreProvider({ children }) {
-  const [lines, setLines] = useState(() => load('ovr-bag', []).filter(l => l.productId ? byId(l.productId) : true));
-  const [wishlist, setWishlist] = useState(() => load('ovr-wish', []).filter(byId));
+  const [lines, setLines] = useState(() => load('anon-bag', []).filter(l => l.productId ? byId(l.productId) : true));
+  const [wishlist, setWishlist] = useState(() => load('anon-wish', []).filter(byId));
   const [panel, setPanel] = useState(null); // 'bag' | 'search' | 'account' | 'menu'
   const [toast, setToast] = useState(null);
   const [flights, setFlights] = useState([]);
   const timer = useRef();
   const bagRef = useRef(null);
 
-  useEffect(() => save('ovr-bag', lines), [lines]);
-  useEffect(() => save('ovr-wish', wishlist), [wishlist]);
+  useEffect(() => save('anon-bag', lines), [lines]);
+  useEffect(() => save('anon-wish', wishlist), [wishlist]);
 
   const notify = useCallback(message => {
     setToast(message);

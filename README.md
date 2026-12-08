@@ -1,6 +1,6 @@
-# Overstay: storefront design preview
+# ANON: storefront design preview
 
-Concept perfume store made for a client design review. Brand name, products, prices, offers and wear data are placeholders.
+Perfume store preview for a client design review. Names, stories, notes and prices come from the ANON brand deck. The free-shipping threshold, help text, reviews and video slots are placeholders, and the wear chart is illustrative.
 
 ## Run it
 
@@ -22,20 +22,21 @@ Upload the `app/dist` folder to any static host (Netlify, Vercel, or your own se
 
 | Area | Features |
 | --- | --- |
-| Home | Video hero with campaign slides and pause, product carousel with tabs, scroll-driven wear timeline, scent families, gift edit, community video slots, newsletter |
+| Home | Two-slide bottle hero with pause, product carousel with tabs, arched panels for Things You Feel Later, scroll-driven opening, heart and base, day and evening switch for The Luxury Collection, community video slots, newsletter |
 | Header | Rotating announcement bar, mega menu with image previews, search, account, wishlist, bag |
-| Shop | Format and family filters, stock toggle, sorting |
-| Product | Zoom, 360° drag view, size and quantity, accordions, wear chart, related products, sticky add to bag |
+| Shop | Collection and time-of-day filters, sorting |
+| Product | Zoom, mood film, size and quantity, accordions, wear chart where the deck lists notes, related products, sticky add to bag |
 | Extras | Four-question scent quiz, build-your-own set of three, scripted chat helper |
 
 Not connected yet: checkout and payments, accounts, email sign-up, reviews, a real chat tool, a product database.
 
-## Putting in the client's brand
+## Changing the content
 
 - Products, prices, notes and colours: `app/src/data.js`
 - Colour and type tokens: top of `app/src/styles/base.css`
-- Images: replace the files in `app/public/img` with the client's photography (same names)
+- Logo: `app/src/Logo.jsx` (traced from the deck; replace with the official file)
+- Images: replace the files in `app/public/img` with final photography (same names)
 
 ## Images and video
 
-Everything the site shows is stored inside the app: product images and 360° frames in `app/public/img`, the hero and product clips in `app/public/video`. They are placeholder renders made for this preview.
+Everything the site shows is stored inside the app. Bottle images are cut out or composed from the deck's bottle artwork. Lifestyle photos and clips come from the deck's mood boards; confirm the usage rights before the site goes public.

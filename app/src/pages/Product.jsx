@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { useStore } from '../store';
-import { Accordion, Carousel, Chips, Heart, Icon, Lines, ProductCard, Spin, EASE } from '../ui';
-import { PRODUCTS, SCENTS, byId, img, money } from '../data';
-import WearChart, { COLORS } from '../home/WearChart';
+import { Accordion, Carousel, Chips, Heart, Icon, Lines, LoopVideo, ProductCard, EASE } from '../ui';
+import { COLLECTIONS, PAIRS, PRODUCTS, SCENTS, byId, clipVideo, img, mood, money } from '../data';
+import WearChart, { COLORS, LAYERS, leadLayer } from '../home/WearChart';
 import { NotFound } from './Info';
 
 function Zoom({ src, alt }) {
@@ -24,11 +24,13 @@ function Zoom({ src, alt }) {
 }
 
 function Gallery({ product }) {
-  const { scent, id, format } = product;
-  const perfume = format === 'Eau de parfum';
-  const views = perfume
-    ? [{ key: 'studio', src: product.image }, { key: 'spin', src: product.image }, { key: 'mood', src: img('m-' + scent) }, { key: 'detail', src: img('d-' + scent) }]
-    : [{ key: 'studio', src: product.image }, ...(scent ? [{ key: 'mood', src: img('m-' + scent) }] : [{ key: 'scene', src: img(id === 'set-holiday' ? 'gift-banner' : 'lineup') }])];
+  const { id, format } = product;
+  const views = [
+    { key: 'studio', src: product.image },
+    { key: 'film', src: mood(id) },
+    { key: 'colour', src: img('m-' + id) },
+    { key: 'detail', src: img('d-' + id) },
+  ];
   const [i, setI] = useState(0);
   const view = views[Math.min(i, views.length - 1)];
 
@@ -36,17 +38,17 @@ function Gallery({ product }) {
     <div className="gallery">
       <div className="thumbs">
         {views.map((v, n) => (
-          <button key={v.key} aria-current={n === i} onClick={() => setI(n)} aria-label={v.key === 'spin' ? '360 degree view' : `${v.key} photo`}>
+          <button key={v.key} aria-current={n === i} onClick={() => setI(n)} aria-label={v.key === 'film' ? 'Mood film' : `${v.key} photo`}>
             <img src={v.src} alt="" />
-            {v.key === 'spin' && <span>360°</span>}
+            {v.key === 'film' && <span>Film</span>}
           </button>
         ))}
       </div>
       <div className="stage">
         <AnimatePresence initial={false}>
           <motion.div key={view.key} className="stage-item" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.45, ease: EASE }}>
-            {view.key === 'spin'
-              ? <Spin scent={scent} still={product.image} intro interactive alt={`${product.name}, turn to see every side`} />
+            {view.key === 'film'
+              ? <LoopVideo src={clipVideo(id)} poster={view.src} label={`${product.name} mood film`} />
               : <Zoom src={view.src} alt={`${product.name} ${format}`} />}
           </motion.div>
         </AnimatePresence>
@@ -58,23 +60,31 @@ function Gallery({ product }) {
 
 function Notes({ scent }) {
   const s = SCENTS[scent];
-  const [t, setT] = useState(3);
+  const [t, setT] = useState(4);
   return (
-    <section className="notes" style={{ background: s.tone }}>
+    <section className="notes" style={{ background: s.tone, '--accent': s.accent }}>
       <div className="notes-copy">
         <Lines lines={['The story']} />
-        <p>{s.story}</p>
+        {s.story.map(text => <p key={text}>{text}</p>)}
       </div>
-      <div className="notes-wear">
-        <div className="clock"><strong>{t}h</strong><span>after spraying</span></div>
-        <WearChart t={t} hours={s.hours} />
-        <input type="range" min="0" max="12" value={t} onChange={e => setT(+e.target.value)} aria-label="Hours after spraying" />
-        <div className="layers">
-          {[['Opening', s.top], ['Heart', s.heart], ['Base', s.base]].map(([name, notes], i) => (
-            <div key={name} className="layer on" style={{ '--c': COLORS[i] }}><b>{name}</b>{notes.join(', ')}</div>
-          ))}
+      {s.top ? (
+        <div className="notes-wear">
+          <div className="clock"><strong>{LAYERS[leadLayer(t)]}</strong><span>drag to follow it on skin</span></div>
+          <WearChart t={t} />
+          <input type="range" min="0" max="12" step="0.5" value={t} onChange={e => setT(+e.target.value)} aria-label="Time after spraying" />
+          <div className="layers">
+            {[s.top, s.heart, s.base].map((notes, i) => (
+              <div key={LAYERS[i]} className="layer on" style={{ '--c': COLORS[i] }}><b>{LAYERS[i]}</b>{notes.join(', ')}</div>
+            ))}
+          </div>
         </div>
-      </div>
+      ) : (
+        <ul className="facts">
+          <li><b>Mood</b><span>{s.mood}</span></li>
+          <li><b>Feels like</b><span>{s.feels}</span></li>
+          <li><b>Wear it</b><span>{s.time}</span></li>
+        </ul>
+      )}
     </section>
   );
 }
@@ -86,7 +96,7 @@ function View({ product }) {
   const [stuck, setStuck] = useState(false);
   const buy = useRef(null);
   const s = product.sizes[size];
-  const scent = product.scent && SCENTS[product.scent];
+  const scent = SCENTS[product.scent];
 
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => setStuck(!e.isIntersecting && e.boundingClientRect.top < 0));
@@ -94,21 +104,21 @@ function View({ product }) {
     return () => io.disconnect();
   }, []);
 
-  const pair = product.scent && PRODUCTS.find(p => p.scent === product.scent && p.id !== product.id);
-  const related = PRODUCTS.filter(p => p.id !== product.id && (p.format === product.format || p.family === product.family)).slice(0, 8);
+  const pair = byId(PAIRS[product.id]);
+  const related = [...PRODUCTS].filter(p => p.id !== product.id).sort((a, b) => (b.collection === product.collection) - (a.collection === product.collection));
   const put = e => add(product, { size, qty, from: e.currentTarget });
 
   const details = [
-    scent && ['Fragrance notes', <p key="n">Opening: {scent.top.join(', ')}. Heart: {scent.heart.join(', ')}. Base: {scent.base.join(', ')}.</p>],
-    ['How to use', <p key="u">{{ 'Eau de parfum': 'Spray on pulse points from a hand’s length away. Don’t rub.', 'Body milk': 'Smooth onto damp skin after a shower, then spray perfume on top.', 'Solid perfume': 'Warm with a fingertip and press behind ears and on wrists.', Candle: 'First burn two hours, until the wax melts edge to edge. Trim the wick to 5 mm.', 'Gift set': 'Everything arrives boxed. Add a note at checkout.' }[product.format]}</p>],
-    ['Ingredients', <p key="i">The full ingredient list comes from the client’s product data.</p>],
-    ['Shipping and returns', <p key="s">Free shipping over ₹1,999. Delivery in 3 to 6 working days. Sealed items can be returned within 14 days.</p>],
+    scent.top && ['Fragrance notes', <p key="n">Opening: {scent.top.join(', ')}. Heart: {scent.heart.join(', ')}. Base: {scent.base.join(', ')}.</p>],
+    ['How to use', <p key="u">Spray on pulse points from a hand’s length away. Don’t rub.</p>],
+    ['Ingredients', <p key="i">The full ingredient list will be added from ANON’s product data.</p>],
+    ['Shipping and returns', <p key="s">Delivery and return terms will be added once confirmed.</p>],
   ].filter(Boolean);
 
   return (
     <>
       <nav className="crumbs" aria-label="Breadcrumb">
-        <Link to="/">Home</Link><span>/</span><Link to={`/shop?format=${product.format}`}>{product.format}</Link><span>/</span><b>{product.name}</b>
+        <Link to="/">Home</Link><span>/</span><Link to={`/shop?collection=${product.collection}`}>{COLLECTIONS[product.collection].name}</Link><span>/</span><b>{product.name}</b>
       </nav>
 
       <section className="pdp">
@@ -118,8 +128,8 @@ function View({ product }) {
             <Lines as="h1" lines={[product.name]} eager delay={0.3} />
             <Heart id={product.id} />
           </div>
-          <p className="kind">{product.format}{product.family ? `, ${product.family.toLowerCase()}` : ''}</p>
-          <p className="blurb">{scent ? scent.line : product.line}</p>
+          <p className="kind">{product.format}{product.time ? `, ${product.time.toLowerCase()}` : ''}</p>
+          <p className="blurb">{scent.line}</p>
           <p className="big-price">{money(s.price)} {s.was && <s>{money(s.was)}</s>}</p>
 
           <Chips label="Size" value={size} onChange={setSize} options={product.sizes.map((x, i) => [i, x.label])} />
@@ -133,22 +143,20 @@ function View({ product }) {
             <button className="btn center grow" disabled={product.soldOut} onClick={put}>{product.soldOut ? 'Sold out' : 'Add to bag'}</button>
           </div>
 
-          {pair && (
-            <Link className="pair" to={`/product/${pair.id}`}>
-              <img src={pair.image} alt="" />
-              <span><small>Same scent, another way</small><b>{pair.format}</b></span>
-              <Icon name="right" />
-            </Link>
-          )}
+          <Link className="pair" to={`/product/${pair.id}`}>
+            <img src={pair.image} alt="" />
+            <span><small>Try next</small><b>{pair.name}, {pair.format.toLowerCase()}</b></span>
+            <Icon name="right" />
+          </Link>
           <Accordion items={details} />
           <p className="reviews-slot">Ratings and reviews load here from your reviews app.</p>
         </div>
       </section>
 
-      {product.scent && <Notes scent={product.scent} />}
+      <Notes scent={product.scent} />
 
       <section className="section">
-        <div className="head"><Lines lines={['You might stay for']} /></div>
+        <div className="head"><Lines lines={['You might also feel']} /></div>
         <Carousel label="Related products">{related.map(p => <ProductCard key={p.id} product={p} />)}</Carousel>
       </section>
 

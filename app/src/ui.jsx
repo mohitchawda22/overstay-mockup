@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, animate, motion, useInView, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { useStore } from './store';
-import { money, notesOf, spinFrames } from './data';
+import { money, notesOf } from './data';
 
 export const EASE = [0.22, 0.8, 0.2, 1];
 
@@ -20,7 +20,6 @@ const icons = {
   play: <path d="m8 5.5 11 6.5-11 6.500z" />,
   menu: <path d="M3.500 8h17M3.500 16h17" />,
   chat: <path d="M4 5h16v11H11l-5 4v-4H4z" />,
-  rotate: <><path d="M3.500 12c0-2.500 3.800-4.500 8.500-4.500s8.500 2 8.500 4.500-3.800 4.500-8.500 4.500c-1 0-2-.1-2.900-.3" /><path d="m11.500 13.500-3 2.700 3 2.800" /></>,
 };
 export const Icon = ({ name, size = 22, fill }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill={fill ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[name]}</svg>
@@ -160,67 +159,6 @@ export function Carousel({ children, label }) {
         <button onClick={() => go(-1)} disabled={state.start} aria-label="Previous"><Icon name="left" /></button>
         <button onClick={() => go(1)} disabled={state.end} aria-label="Next"><Icon name="right" /></button>
       </div>
-    </div>
-  );
-}
-
-/* 360 degree bottle. `turn` (a motion value, 1 = one full turn) drives it from outside;
-   `intro` spins it once when it appears; `interactive` lets it be dragged. */
-export function Spin({ scent, still, turn, intro = false, interactive = false, className = '', alt }) {
-  const canvas = useRef(null);
-  const images = useRef([]);
-  const pos = useRef(0);
-  const drag = useRef(null);
-  const spinning = useRef(null);
-  const [ready, setReady] = useState(false);
-  const reduced = useReducedMotion();
-  const inView = useInView(canvas, { margin: '200px' });
-  const [wanted, setWanted] = useState(false);
-  useEffect(() => { if (inView) setWanted(true); }, [inView]);
-
-  const draw = useCallback(f => {
-    pos.current = f;
-    const c = canvas.current, im = images.current[((Math.round(f) % 36) + 36) % 36];
-    if (c && im?.complete && im.naturalWidth) c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-  }, []);
-
-  useEffect(() => {
-    setReady(false);
-    if (!wanted || !scent) return;
-    let alive = true;
-    const list = spinFrames(scent).map(src => { const i = new Image(); i.src = src; return i; });
-    Promise.all(list.map(i => i.decode())).then(() => {
-      if (!alive) return;
-      images.current = list; draw(turn ? turn.get() * 36 : 0); setReady(true);
-    }).catch(() => { /* frames missing: the still image stays */ });
-    return () => { alive = false; };
-  }, [scent, wanted, draw]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => turn?.on('change', v => draw(v * 36)), [turn, draw]);
-
-  useEffect(() => {
-    if (!ready || !intro || reduced) return;
-    spinning.current = animate(0, 36, { duration: 2.8, delay: 0.5, ease: [0.45, 0, 0.2, 1], onUpdate: draw });
-    return () => spinning.current?.stop();
-  }, [ready, intro, reduced, draw]);
-
-  const handlers = interactive ? {
-    onPointerDown: e => { spinning.current?.stop(); drag.current = { x: e.clientX, from: pos.current }; e.currentTarget.setPointerCapture(e.pointerId); },
-    onPointerMove: e => { if (drag.current) draw(drag.current.from + (e.clientX - drag.current.x) / 9); },
-    onPointerUp: () => { drag.current = null; },
-    onPointerCancel: () => { drag.current = null; },
-    onKeyDown: e => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      e.preventDefault(); spinning.current?.stop(); draw(Math.round(pos.current) + (e.key === 'ArrowLeft' ? -1 : 1));
-    },
-    tabIndex: 0,
-  } : {};
-
-  return (
-    <div className={'spin ' + className + (interactive ? ' grab' : '')}>
-      <img src={still} alt={alt} style={{ opacity: ready ? 0 : 1 }} draggable={false} />
-      <canvas ref={canvas} width="560" height="700" style={{ opacity: ready ? 1 : 0 }} aria-label={alt} role="img" {...handlers} />
-      {interactive && ready && <span className="spin-hint"><Icon name="rotate" size={18} /> Drag to turn</span>}
     </div>
   );
 }

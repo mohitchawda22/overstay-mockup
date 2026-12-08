@@ -2,14 +2,16 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useStore } from '../store';
 import { Icon, Lines, EASE } from '../ui';
-import { SCENTS, SCENT_IDS, img, money } from '../data';
+import { COLLECTIONS, SCENTS, SCENT_IDS, byId, img, money } from '../data';
 
-const PRICE = 2950, WAS = 3750, SLOTS = 3;
+const SLOTS = 3;
+const priceOf = id => byId(id).sizes[0].price;
 
 export default function Bundle() {
   const { addCustom, notify } = useStore();
   const [picks, setPicks] = useState([]); // [{ key, id }]
   const full = picks.length === SLOTS;
+  const total = picks.reduce((n, p) => n + priceOf(p.id), 0);
 
   const pick = id => {
     if (full) return notify('Your box is full. Tap a bottle in the box to swap it.');
@@ -17,7 +19,7 @@ export default function Bundle() {
   };
   const buy = e => {
     const names = picks.map(p => SCENTS[p.id].name);
-    addCustom({ key: 'bundle:' + picks.map(p => p.id).sort().join('+'), name: 'Your set of three', detail: names.join(', '), price: PRICE, image: img('set-travel') }, e.currentTarget);
+    addCustom({ key: 'bundle:' + picks.map(p => p.id).sort().join('+'), name: 'Your set of three', detail: names.join(', '), price: total, image: img('p-' + picks[0].id) }, e.currentTarget);
     setPicks([]);
   };
 
@@ -25,7 +27,7 @@ export default function Bundle() {
     <section className="bundle">
       <div className="bundle-head">
         <Lines as="h1" lines={['Build your own set']} eager delay={0.3} />
-        <p>Choose any three 15 ml sprays for {money(PRICE)}. Buy them one by one and it’s {money(WAS)}.</p>
+        <p>Choose any three 100 ml bottles, from either collection.</p>
       </div>
       <div className="bundle-body">
         <div className="bundle-options">
@@ -35,7 +37,7 @@ export default function Bundle() {
               <motion.button key={id} onClick={() => pick(id)} whileTap={{ scale: 0.97 }} className={n ? 'chosen' : ''}>
                 <img src={img('p-' + id)} alt="" />
                 <b>{SCENTS[id].name}</b>
-                <small>{SCENTS[id].family}</small>
+                <small>{COLLECTIONS[SCENTS[id].collection].short}, {money(priceOf(id))}</small>
                 <span>{n ? `${n} in box` : <><Icon name="plus" size={14} /> Add</>}</span>
               </motion.button>
             );
@@ -66,7 +68,7 @@ export default function Bundle() {
             })}
           </div>
           <div className="tray-meter"><motion.span animate={{ width: `${(picks.length / SLOTS) * 100}%` }} transition={{ duration: 0.5, ease: EASE }} /></div>
-          <div className="total"><span>{full ? <>You save <b>{money(WAS - PRICE)}</b></> : `${SLOTS - picks.length} more to go`}</span><b>{money(PRICE)}</b></div>
+          <div className="total"><span>{full ? 'Your three' : `${SLOTS - picks.length} more to go`}</span><b>{money(total)}</b></div>
           <button className="btn wide center" disabled={!full} onClick={buy}>Add set to bag</button>
         </aside>
       </div>

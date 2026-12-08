@@ -2,33 +2,34 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { useStore } from '../store';
-import { Icon, Spin, EASE } from '../ui';
-import { SCENTS, SCENT_IDS, byId, img, money } from '../data';
+import { Icon, EASE } from '../ui';
+import { SCENTS, SCENT_IDS, byId, money, mood } from '../data';
 
-// Each answer adds points to scents: [last-train, borrowed-shirt, spare-key, second-goodbye, window-seat, lights-out]
+// Each answer adds points to scents:
+// [loud, someone, after, remember, still-here, second-date, slow-burn, after-midnight]
 const QUESTIONS = [
   { q: 'Where is it going with you?', options: [
-    ['Work, all day', 'p-borrowed-shirt', [0, 3, 2, 1, 1, 0]],
-    ['Out after dark', 'm-last-train', [3, 0, 0, 1, 0, 3]],
-    ['Weekends outside', 'm-window-seat', [0, 1, 2, 1, 3, 0]],
-    ['Date night', 'm-second-goodbye', [1, 0, 0, 3, 0, 2]],
+    ['Slow mornings', mood('still-here', 2), [0, 2, 0, 0, 3, 1, 0, 0]],
+    ['Coffee that runs long', mood('second-date', 1), [0, 1, 0, 1, 1, 3, 0, 0]],
+    ['Dinner under dim lights', mood('slow-burn', 3), [0, 0, 2, 2, 0, 1, 3, 0]],
+    ['A night out', mood('loud', 2), [4, 0, 0, 0, 0, 0, 0, 3]],
   ] },
-  { q: 'Which smell stops you?', options: [
-    ['Rain on leaves', 'm-spare-key', [0, 0, 3, 0, 1, 0]],
-    ['Fresh laundry', 'm-borrowed-shirt', [0, 3, 0, 0, 1, 0]],
-    ['Something baking', 'm-lights-out', [1, 0, 0, 0, 0, 3]],
-    ['A flower stall', 'd-second-goodbye', [0, 0, 1, 3, 0, 0]],
+  { q: 'What should they feel?', options: [
+    ['At ease with you', mood('still-here', 5), [0, 1, 0, 0, 3, 1, 0, 0]],
+    ['Curious about you', mood('second-date', 2), [1, 0, 0, 1, 0, 3, 1, 2]],
+    ['Like they know you', mood('someone', 1), [0, 3, 2, 1, 0, 0, 0, 0]],
+    ['Unable to look away', mood('loud', 4), [3, 0, 0, 0, 0, 0, 2, 2]],
   ] },
-  { q: 'Pick a place to wake up.', options: [
-    ['Beach house', 'p-window-seat', [0, 0, 0, 0, 3, 0]],
-    ['Old library', 'p-last-train', [3, 0, 1, 0, 0, 1]],
-    ['Garden cottage', 'p-spare-key', [0, 0, 3, 2, 0, 0]],
-    ['City hotel', 'p-lights-out', [1, 2, 0, 0, 0, 2]],
+  { q: 'Pick your hour.', options: [
+    ['Morning light', mood('still-here', 1), [0, 2, 0, 0, 3, 1, 0, 0]],
+    ['Golden hour', mood('remember', 2), [0, 0, 0, 3, 0, 2, 1, 0]],
+    ['Candlelight', mood('second-date', 4), [0, 0, 2, 1, 0, 0, 3, 0]],
+    ['After midnight', mood('after-midnight', 1), [1, 0, 2, 0, 0, 0, 0, 4]],
   ] },
-  { q: 'How loud should it be?', options: [
-    ['Only if you lean in', 'd-borrowed-shirt', [0, 3, 1, 0, 2, 0]],
-    ['A soft trail', 'd-spare-key', [1, 1, 2, 2, 1, 0]],
-    ['The whole room', 'd-last-train', [3, 0, 0, 1, 0, 3]],
+  { q: 'How should it stay?', options: [
+    ['Close to the skin', mood('someone', 5), [0, 3, 0, 0, 2, 0, 0, 0]],
+    ['In the room', mood('remember', 3), [1, 0, 0, 3, 0, 1, 0, 2]],
+    ['After you have left', mood('after', 3), [0, 0, 3, 0, 1, 0, 2, 1]],
   ] },
 ];
 
@@ -44,7 +45,7 @@ function Result({ answers, restart }) {
   return (
     <motion.div className="result" style={{ background: s.tone }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <motion.div className="doorway" initial={{ clipPath: 'inset(100% 0 0 0)' }} animate={{ clipPath: 'inset(0% 0 0 0)' }} transition={{ duration: 1.1, ease: EASE, delay: 0.2 }}>
-        <Spin scent={id} still={p.image} intro interactive alt={`${s.name} bottle`} />
+        <img src={p.image} alt={`${s.name} bottle`} />
       </motion.div>
       <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
         <p>Your scent is</p>
@@ -102,7 +103,7 @@ export default function Quiz() {
                 initial={{ opacity: 0, y: 40 }} animate={{ opacity: picked === null || picked === i ? 1 : 0.35, y: 0 }}
                 transition={{ delay: picked === null ? 0.1 + i * 0.08 : 0 }} whileHover={{ y: -8 }}
               >
-                <img src={img(picture)} alt="" />
+                <img src={picture} alt="" />
                 <span>{text}</span>
               </motion.button>
             ))}

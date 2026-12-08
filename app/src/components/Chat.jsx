@@ -6,10 +6,10 @@ import { byId } from '../data';
 
 // Scripted helper for the preview. In development this slot takes the client's chat or AI tool.
 const ANSWERS = {
-  'Something for evenings': { text: 'Go warm. Last Train is smoky leather and amber, Lights Out is plum and vanilla.', picks: ['last-train', 'lights-out'] },
-  'Something fresh for daytime': { text: 'Window Seat is salty citrus. Spare Key is greener, with fig leaf.', picks: ['window-seat', 'spare-key'] },
-  'A gift for someone': { text: 'The discovery set is the safe one: they get all six and choose.', picks: ['set-discovery', 'set-holiday'] },
-  'Shipping and returns': { text: 'Free shipping over ₹1,999. Sealed bottles can be returned within 14 days.', picks: [] },
+  'Something for evenings': { text: 'Slow Burn takes its time. After Midnight is for the nights that run late.', picks: ['slow-burn', 'after-midnight'] },
+  'Something for daytime': { text: 'Still Here is quiet and comforting. Second Date is easy to wear and hard to forget.', picks: ['still-here', 'second-date'] },
+  'A night out': { text: 'Loud: bold, addictive, night-out energy.', picks: ['loud'] },
+  'Prices and sizes': { text: 'Every bottle is 100 ml. Things You Feel Later is ₹1,199 and the Luxury Collection is ₹2,499.', picks: [] },
 };
 
 export default function Chat() {
