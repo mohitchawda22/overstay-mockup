@@ -2,7 +2,7 @@
 const BASE = import.meta.env.BASE_URL;
 export const img = name => `${BASE}img/${name}.webp`;
 export const spinFrames = id => Array.from({ length: 36 }, (_, i) => `${BASE}img/spin/${id}-${i}.webp`);
-export const spinVideo = id => `${BASE}video/spin-${id}.mp4`;
+export const clipVideo = id => `${BASE}video/clip-${id}.mp4`;
 export const heroVideo = `${BASE}video/hero.mp4`;
 
 export const money = n => '₹' + n.toLocaleString('en-IN');

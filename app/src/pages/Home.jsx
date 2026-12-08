@@ -5,7 +5,7 @@ import Hero from '../home/Hero';
 import WearScroll from '../home/WearScroll';
 import { ArchReveal, Carousel, Chips, Lines, LoopVideo, ProductCard, EASE } from '../ui';
 import { useStore } from '../store';
-import { PRODUCTS, SCENTS, SCENT_IDS, byId, img, money, spinVideo } from '../data';
+import { PRODUCTS, SCENTS, SCENT_IDS, byId, img, money, clipVideo } from '../data';
 
 function Ticker() {
   const names = SCENT_IDS.map(id => SCENTS[id].name);
@@ -148,7 +148,7 @@ function Community() {
       <Carousel label="Community videos">
         {REELS.map(([id, caption]) => (
           <Link key={id} to={`/product/${id}`} className="reel" draggable={false} style={{ background: SCENTS[id].tone }}>
-            <LoopVideo className="reel-video" src={spinVideo(id)} poster={img('p-' + id)} label={`${SCENTS[id].name} turning`} />
+            <LoopVideo className="reel-video" src={clipVideo(id)} poster={img('m-' + id)} label={`${SCENTS[id].name} bottle`} />
             <div><small>Video slot</small><b>{caption}</b><span>{SCENTS[id].name}</span></div>
           </Link>
         ))}
