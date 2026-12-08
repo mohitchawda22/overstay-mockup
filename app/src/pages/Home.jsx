@@ -5,7 +5,7 @@ import Hero from '../home/Hero';
 import WearScroll from '../home/WearScroll';
 import { ArchReveal, Carousel, Chips, Lines, LoopVideo, ProductCard, EASE } from '../ui';
 import { useStore } from '../store';
-import { BRAND, COLLECTIONS, PRODUCTS, SCENTS, SCENT_IDS, TIMES, byId, cutout, idsIn, img, mood, money, clipVideo } from '../data';
+import { BRAND, COLLECTIONS, PRODUCTS, SCENTS, SCENT_IDS, TIMES, byId, cutout, idsIn, img, mood, money, turnVideo } from '../data';
 
 function Ticker() {
   const names = SCENT_IDS.map(id => SCENTS[id].name);
@@ -141,13 +141,13 @@ function Community() {
       <div className="head">
         <div>
           <Lines lines={['Worn out in the world']} />
-          <p>These slots take your creators’ videos. For now they play the moods behind each scent.</p>
+          <p>These slots take your creators’ videos. For now each bottle takes a turn.</p>
         </div>
       </div>
       <Carousel label="Community videos">
         {REELS.map(([id, caption]) => (
           <Link key={id} to={`/product/${id}`} className="reel" draggable={false} style={{ background: SCENTS[id].tone }}>
-            <LoopVideo className="reel-video" src={clipVideo(id)} poster={mood(id)} label={`${SCENTS[id].name} mood`} />
+            <LoopVideo className="reel-video" src={turnVideo(id)} poster={img('m-' + id)} label={`${SCENTS[id].name} bottle turning`} />
             <div><small>Video slot</small><b>{caption}</b><span>{SCENTS[id].name}</span></div>
           </Link>
         ))}

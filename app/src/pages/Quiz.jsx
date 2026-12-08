@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { useStore } from '../store';
-import { Icon, EASE } from '../ui';
+import { Icon, Spin, EASE } from '../ui';
 import { SCENTS, SCENT_IDS, byId, money, mood } from '../data';
 
 // Each answer adds points to scents:
@@ -45,7 +45,7 @@ function Result({ answers, restart }) {
   return (
     <motion.div className="result" style={{ background: s.tone }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <motion.div className="doorway" initial={{ clipPath: 'inset(100% 0 0 0)' }} animate={{ clipPath: 'inset(0% 0 0 0)' }} transition={{ duration: 1.1, ease: EASE, delay: 0.2 }}>
-        <img src={p.image} alt={`${s.name} bottle`} />
+        <Spin className="studio" scent={id} still={p.image} intro delay={1.2} interactive alt={`${s.name} bottle, drag to turn it`} />
       </motion.div>
       <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
         <p>Your scent is</p>

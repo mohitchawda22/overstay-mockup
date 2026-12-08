@@ -92,6 +92,17 @@ h3 { font-size: 20px; font-weight: 700; }
 .rail-controls button:not(:disabled):hover { background: var(--ink); color: var(--white); }
 .rail-controls button:disabled { opacity: .25; }
 
+/* 360 view */
+.spin { position: relative; width: 100%; height: 100%; }
+.spin img, .spin canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.spin canvas, .spin.ready img { opacity: 0; }
+.spin.ready canvas { opacity: 1; }
+.spin.studio { background: radial-gradient(circle at 50% 45%, #dcd9d3, #d4d1cb 75%); }
+.spin.grab canvas { cursor: grab; touch-action: pan-y; }
+.spin.grab canvas:active { cursor: grabbing; }
+.spin-hint { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; background: var(--white); color: var(--ink); border-radius: 30px; padding: 7px 16px; font-size: 13px; font-weight: 500; white-space: nowrap; pointer-events: none; }
+.stage .spin-hint { top: 16px; bottom: auto; }
+
 .accordion > div { border-bottom: 1px solid var(--line); }
 .accordion button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; font-weight: 600; text-align: left; }
 .accordion-body { padding-bottom: 20px; color: var(--mute); }

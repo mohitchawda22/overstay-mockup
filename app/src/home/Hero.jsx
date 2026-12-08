@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
-import { Icon, Lines, EASE } from '../ui';
+import { Icon, Lines, Spin, EASE } from '../ui';
 import { SCENTS, cutout, idsIn } from '../data';
 
 // One slide per collection: the headline on top, its four bottles standing underneath.
@@ -20,6 +20,22 @@ const SLIDES = [
   },
 ];
 const SECONDS = 9;
+
+// Phones keep still photos: four sets of frames are more than they need to hold.
+const LARGE = '(min-width: 900px) and (hover: hover)';
+
+function Bottle({ id, n }) {
+  const [again, setAgain] = useState(0);
+  const large = window.matchMedia(LARGE).matches;
+  return (
+    <Link to={`/product/${id}`} onMouseEnter={() => setAgain(a => a + 1)}>
+      <div className="cell">
+        <Spin className="fit" scent={large ? id : null} still={cutout(id)} intro delay={0.9 + n * 0.18} again={again} />
+      </div>
+      <span>{SCENTS[id].name}</span>
+    </Link>
+  );
+}
 
 export default function Hero() {
   const ref = useRef(null);
@@ -43,10 +59,7 @@ export default function Hero() {
           <motion.ul className={'hero-bottles ' + slide.key} style={reduced ? undefined : { y }}>
             {idsIn(slide.key).map((id, n) => (
               <motion.li key={id} initial={{ opacity: 0, y: 90 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 + n * 0.12, duration: 1, ease: EASE }}>
-                <Link to={`/product/${id}`}>
-                  <img src={cutout(id)} alt="" />
-                  <span>{SCENTS[id].name}</span>
-                </Link>
+                <Bottle id={id} n={n} />
               </motion.li>
             ))}
           </motion.ul>

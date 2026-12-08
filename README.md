@@ -22,10 +22,10 @@ Upload the `app/dist` folder to any static host (Netlify, Vercel, or your own se
 
 | Area | Features |
 | --- | --- |
-| Home | Two-slide bottle hero with pause, product carousel with tabs, arched panels for Things You Feel Later, scroll-driven opening, heart and base, day and evening switch for The Luxury Collection, community video slots, newsletter |
+| Home | Two-slide hero with turning bottles and pause, product carousel with tabs, arched panels for Things You Feel Later, a bottle that turns as you scroll through opening, heart and base, day and evening switch for The Luxury Collection, community video slots, newsletter |
 | Header | Rotating announcement bar, mega menu with image previews, search, account, wishlist, bag |
 | Shop | Collection and time-of-day filters, sorting |
-| Product | Zoom, mood film, size and quantity, accordions, wear chart where the deck lists notes, related products, sticky add to bag |
+| Product | Drag-to-turn 360° view, zoom, mood film, size and quantity, accordions, wear chart where the deck lists notes, related products, sticky add to bag |
 | Extras | Four-question scent quiz, build-your-own set of three, scripted chat helper |
 
 Not connected yet: checkout and payments, accounts, email sign-up, reviews, a real chat tool, a product database.
@@ -39,4 +39,4 @@ Not connected yet: checkout and payments, accounts, email sign-up, reviews, a re
 
 ## Images and video
 
-Everything the site shows is stored inside the app. Bottle images are cut out or composed from the deck's bottle artwork. Lifestyle photos and clips come from the deck's mood boards; confirm the usage rights before the site goes public.
+Everything the site shows is stored inside the app. Bottle images are cut out or composed from the deck's bottle artwork. The 360° frames and turning videos are 3D renders: the front is the deck artwork, the sides and back are a reconstruction, so replace them with real product spins before launch. Lifestyle photos and clips come from the deck's mood boards; confirm the usage rights before the site goes public.

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { useStore } from '../store';
-import { Accordion, Carousel, Chips, Heart, Icon, Lines, LoopVideo, ProductCard, EASE } from '../ui';
+import { Accordion, Carousel, Chips, Heart, Icon, Lines, LoopVideo, ProductCard, Spin, EASE } from '../ui';
 import { COLLECTIONS, PAIRS, PRODUCTS, SCENTS, byId, clipVideo, img, mood, money } from '../data';
 import WearChart, { COLORS, LAYERS, leadLayer } from '../home/WearChart';
 import { NotFound } from './Info';
@@ -27,6 +27,7 @@ function Gallery({ product }) {
   const { id, format } = product;
   const views = [
     { key: 'studio', src: product.image },
+    { key: 'spin', src: product.image },
     { key: 'film', src: mood(id) },
     { key: 'colour', src: img('m-' + id) },
     { key: 'detail', src: img('d-' + id) },
@@ -38,8 +39,9 @@ function Gallery({ product }) {
     <div className="gallery">
       <div className="thumbs">
         {views.map((v, n) => (
-          <button key={v.key} aria-current={n === i} onClick={() => setI(n)} aria-label={v.key === 'film' ? 'Mood film' : `${v.key} photo`}>
+          <button key={v.key} aria-current={n === i} onClick={() => setI(n)} aria-label={v.key === 'spin' ? '360 degree view' : v.key === 'film' ? 'Mood film' : `${v.key} photo`}>
             <img src={v.src} alt="" />
+            {v.key === 'spin' && <span>360°</span>}
             {v.key === 'film' && <span>Film</span>}
           </button>
         ))}
@@ -47,8 +49,8 @@ function Gallery({ product }) {
       <div className="stage">
         <AnimatePresence initial={false}>
           <motion.div key={view.key} className="stage-item" initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.45, ease: EASE }}>
-            {view.key === 'film'
-              ? <LoopVideo src={clipVideo(id)} poster={view.src} label={`${product.name} mood film`} />
+            {view.key === 'spin' ? <Spin className="studio" scent={id} still={product.image} intro interactive alt={`${product.name}, drag or use the arrow keys to turn it`} />
+              : view.key === 'film' ? <LoopVideo src={clipVideo(id)} poster={view.src} label={`${product.name} mood film`} />
               : <Zoom src={view.src} alt={`${product.name} ${format}`} />}
           </motion.div>
         </AnimatePresence>

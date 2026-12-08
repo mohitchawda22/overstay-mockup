@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react';
-import { Chips } from '../ui';
-import { SCENTS, SCENT_IDS, img, mood } from '../data';
+import { Chips, Spin } from '../ui';
+import { SCENTS, SCENT_IDS, cutout, mood } from '../data';
 import { scrollToY } from '../App';
 import WearChart, { COLORS, LAYERS, leadLayer } from './WearChart';
 
@@ -26,7 +26,6 @@ export default function WearScroll() {
   const s = SCENTS[id];
   const lead = leadLayer(t);
   const notes = [s.top, s.heart, s.base];
-  const pictures = [img('p-' + id), ...PHOTOS[id].map(n => mood(id, n))];
 
   const jump = at => {
     const el = ref.current;
@@ -45,9 +44,11 @@ export default function WearScroll() {
         <div className="wear-body">
           <div className="doorway">
             <motion.div className="layers-media" style={{ scale }}>
-              {pictures.map((src, i) => <img key={src} src={src} alt={i ? '' : `${s.name} bottle`} style={{ opacity: i === lead ? 1 : 0 }} />)}
+              {/* the studio backdrop for the opening, then the moods behind the heart and the base */}
+              {PHOTOS[id].map((n, i) => <img key={id + n} src={mood(id, n)} alt="" style={{ opacity: lead === i + 1 ? 1 : 0 }} />)}
             </motion.div>
             <div className="dusk" style={{ opacity: (t / 12) * 0.35 }} />
+            <Spin key={id} scent={id} still={cutout(id)} turn={day} className="on-stage" alt={`${s.name} bottle`} />
           </div>
           <div className="wear-info">
             <div className="clock"><strong>{LAYERS[lead]}</strong><span>{WHEN[lead]}</span></div>

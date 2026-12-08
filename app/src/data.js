@@ -4,6 +4,8 @@ export const img = name => `${BASE}img/${name}.webp`;
 export const mood = (id, n = 1) => img(`mood/${id}-${n}`);
 export const clipVideo = id => `${BASE}video/${id}.mp4`;
 export const cutout = id => img('cut/' + id); // bottle on a transparent background
+export const spinFrames = id => Array.from({ length: 36 }, (_, i) => img(`spin/${id}-${i}`)); // one turn, 10° apart
+export const turnVideo = id => `${BASE}video/turn-${id}.mp4`;
 
 export const money = n => '₹' + n.toLocaleString('en-IN');
 
